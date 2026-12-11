@@ -37,6 +37,9 @@
                     <groupId>io.qameta.allure</groupId>
                     <artifactId>allure-maven</artifactId>
                     <version>3.2.0</version>
+                    <configuration>
+                        <reportVersion>2.35.5</reportVersion>
+                    </configuration>
                     <executions>
                         <execution>
                             <id>generate-allure-report</id>
