@@ -26,7 +26,7 @@ jobs:
             -Dexec.args="install --with-deps chromium"
 
       - name: Run tests and generate Allure report
-        run: mvn clean verify -Dheadless=false
+        run: mvn clean verify -Dheadless=true
 
       - name: Upload reports
         if: always()
