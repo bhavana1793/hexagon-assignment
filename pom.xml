@@ -38,7 +38,7 @@
                     <artifactId>allure-maven</artifactId>
                     <version>3.2.0</version>
                     <configuration>
-                        <reportVersion>2.35.5</reportVersion>
+                        <reportVersion>2.32.0</reportVersion>
                     </configuration>
                     <executions>
                         <execution>
