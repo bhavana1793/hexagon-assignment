@@ -1,146 +1,240 @@
+
 package api;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import io.qameta.allure.Step;
+import io.restassured.common.mapper.TypeRef;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import models.*;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.util.Map;
+
+import static io.restassured.RestAssured.given;
 
 public class GraphQlClient {
 
-    private static final String ENDPOINT = "https://uat-hxdr.com/graphql";
-    private static final String GROUPED_ASSET_ID = "8cfba4a4-ab33-4d24-860e-a00ae42c8154";
-    private static final String SHARING_CODE_ID = "28ec6378-8f43-4013-9cd7-c7c0ef6cf9f3";
+    private static final String ENDPOINT =
+            "https://uat-hxdr.com/graphql";
 
-    private final HttpClient httpClient = HttpClient.newHttpClient();
-    private final ObjectMapper mapper = new ObjectMapper();
+    private static final String GROUPED_ASSET_ID =
+            "8cfba4a4-ab33-4d24-860e-a00ae42c8154";
 
-    @Step("Obtain signature for shared grouped asset")
-    public String obtainSignature() throws Exception {
-        String query = """
-                query sharedGroupedAsset($sharingCodeId: ID!) {
-                  sharedGroupedAsset(sharingCodeId: $sharingCodeId) {
-                    __typename
-                    ... on SharedGroupedAssetOutput { id auth }
-                    ... on BaseErrorInterface { message }
-                  }
-                }
-                """;
+    private static final String SHARING_CODE_ID =
+            "28ec6378-8f43-4013-9cd7-c7c0ef6cf9f3";
 
-        ObjectNode variables = mapper.createObjectNode();
-        variables.put("sharingCodeId", SHARING_CODE_ID);
 
-        JsonNode response = execute("sharedGroupedAsset", query, variables, null);
-        JsonNode result = response.path("data").path("sharedGroupedAsset");
-
-        assertSuccessful(result, "SharedGroupedAssetOutput");
-        return result.path("auth").asText();
-    }
-
-    @Step("Get annotation measurements")
-    public JsonNode getAnnotationMeasurements(String signature) throws Exception {
-        String query = """
-                query getAnnotationMeasurements($groupedAssetId: ID!) {
-                  asset(groupedAssetId: $groupedAssetId) {
-                    __typename
-                    ... on GroupedAssetOutput {
-                      id
-                      measurementAnnotations {
+    // GraphQL query to obtain the authentication signature
+    private static final String SHARED_GROUPED_ASSET_QUERY = """
+            query sharedGroupedAsset($sharingCodeId: ID!) {
+                sharedGroupedAsset(sharingCodeId: $sharingCodeId) {
+                    ... on SharedGroupedAssetOutput {
                         __typename
                         id
-                        title
-                        description
-                        data {
-                          __typename
-                          measurementType
-                          points { x y z }
-                        }
-                      }
+                        auth
                     }
-                    ... on BaseErrorInterface { message }
-                  }
+                    ... on BaseErrorInterface {
+                        message
+                    }
                 }
-                """;
+            }
+            """;
 
-        return executeAssetQuery("getAnnotationMeasurements", query, signature);
-    }
 
-    @Step("Get asset sharing codes")
-    public JsonNode getAssetSharingCodes(String signature) throws Exception {
-        String query = """
-                query getAssetSharingCodes($groupedAssetId: ID!) {
-                  asset(groupedAssetId: $groupedAssetId) {
-                    __typename
+    // GraphQL query to retrieve measurement annotations
+    private static final String MEASUREMENT_ANNOTATIONS_QUERY = """
+            query asset($groupedAssetId: ID!) {
+                asset(groupedAssetId: $groupedAssetId) {
                     ... on GroupedAssetOutput {
-                      id
-                      sharingCodes {
                         __typename
-                        sharingCodeId
-                        expireAt
-                      }
+                        id
+                        measurementAnnotations {
+                            __typename
+                            id
+                            title
+                            description
+                            data {
+                                __typename
+                                measurementType
+                                points {
+                                    x
+                                    y
+                                    z
+                                }
+                            }
+                        }
                     }
-                    ... on BaseErrorInterface { message }
-                  }
+                    ... on BaseErrorInterface {
+                        message
+                    }
                 }
-                """;
+            }
+            """;
 
-        return executeAssetQuery("getAssetSharingCodes", query, signature);
-    }
 
-    private JsonNode executeAssetQuery(String operationName, String query, String signature) throws Exception {
-        ObjectNode variables = mapper.createObjectNode();
-        variables.put("groupedAssetId", GROUPED_ASSET_ID);
+    // GraphQL query to retrieve sharing codes
+    private static final String SHARING_CODES_QUERY = """
+            query asset($groupedAssetId: ID!) {
+                asset(groupedAssetId: $groupedAssetId) {
+                    ... on GroupedAssetOutput {
+                        __typename
+                        id
+                        sharingCodes {
+                            __typename
+                            sharingCodeId
+                            expireAt
+                        }
+                    }
+                    ... on BaseErrorInterface {
+                        message
+                    }
+                }
+            }
+            """;
 
-        JsonNode response = execute(operationName, query, variables, signature);
-        JsonNode result = response.path("data").path("asset");
 
-        assertSuccessful(result, "GroupedAssetOutput");
-        return result;
-    }
+    // Generic method to execute GraphQL requests
+    private <T> GraphQlResponse<T> execute(
+            String operationName,
+            String query,
+            Map<String, Object> variables,
+            String signature,
+            TypeRef<GraphQlResponse<T>> responseType) {
 
-    private JsonNode execute(String operationName, String query, ObjectNode variables, String signature) throws Exception {
-        ObjectNode payload = mapper.createObjectNode();
-        payload.put("operationName", operationName);
-        payload.put("query", query);
-        payload.set("variables", variables);
-
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
-                .uri(URI.create(ENDPOINT))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(payload)));
-
-        if (signature != null) {
-            requestBuilder.header("Authorization", "Signature " + signature);
-        }
-
-        HttpResponse<String> response = httpClient.send(
-                requestBuilder.build(),
-                HttpResponse.BodyHandlers.ofString()
+        Map<String, Object> payload = Map.of(
+                "operationName", operationName,
+                "query", query,
+                "variables", variables
         );
 
-        if (response.statusCode() != 200) {
-            throw new AssertionError("GraphQL HTTP status was " + response.statusCode() + ": " + response.body());
+        var request = given()
+                .contentType(ContentType.JSON)
+                .accept(ContentType.JSON);
+
+        if (signature != null) {
+            request.header(
+                    "Authorization",
+                    "Signature " + signature
+            );
         }
 
-        JsonNode json = mapper.readTree(response.body());
+        Response httpResponse = request
+                .body(payload)
+                .when()
+                .post(ENDPOINT);
 
-        if (json.has("errors")) {
-            throw new AssertionError("GraphQL errors returned: " + json.path("errors"));
+        httpResponse.then().statusCode(200);
+
+        GraphQlResponse<T> response =
+                httpResponse.as(responseType);
+
+        if (response.getErrors() != null
+                && !response.getErrors().isEmpty()) {
+
+            String errors = response.getErrors().stream()
+                    .map(GraphQlError::getMessage)
+                    .toList()
+                    .toString();
+
+            throw new AssertionError(
+                    "GraphQL errors returned: " + errors
+            );
         }
 
-        return json;
+        if (response.getData() == null) {
+            throw new AssertionError(
+                    "GraphQL response did not contain data"
+            );
+        }
+
+        return response;
     }
 
-    private void assertSuccessful(JsonNode result, String expectedType) {
-        String actualType = result.path("__typename").asText();
 
-        if (!expectedType.equals(actualType)) {
-            String message = result.path("message").asText("No error message returned");
-            throw new AssertionError("Expected " + expectedType + " but got " + actualType + ": " + message);
+    // Obtain authentication signature
+    public String obtainSignature() {
+
+        Map<String, Object> variables =
+                Map.of("sharingCodeId", SHARING_CODE_ID);
+
+        GraphQlResponse<SharedGroupedAssetData> response =
+                execute(
+                        "sharedGroupedAsset",
+                        SHARED_GROUPED_ASSET_QUERY,
+                        variables,
+                        null,
+                        new TypeRef<GraphQlResponse<SharedGroupedAssetData>>() {}
+                );
+
+        SharedGroupedAsset result =
+                response.getData().getSharedGroupedAsset();
+
+        assert result != null : "Shared grouped asset is null";
+
+        assert "SharedGroupedAssetOutput".equals(result.getTypename())
+                : "Unexpected response type: " + result.getTypename();
+
+        assert result.getAuth() != null
+                && !result.getAuth().isBlank()
+                : "Authentication signature is missing";
+
+        return result.getAuth();
+    }
+
+
+    // Retrieve measurement annotations
+    public GroupedAsset getAnnotationMeasurements(String signature) {
+
+        Map<String, Object> variables =
+                Map.of("groupedAssetId", GROUPED_ASSET_ID);
+
+        GraphQlResponse<AssetQueryData> response =
+                execute(
+                        "asset",
+                        MEASUREMENT_ANNOTATIONS_QUERY,
+                        variables,
+                        signature,
+                        new TypeRef<GraphQlResponse<AssetQueryData>>() {}
+                );
+
+        GroupedAsset asset = response.getData().getAsset();
+
+        assertSuccessful(asset);
+
+        return asset;
+    }
+
+
+    // Retrieve sharing codes
+    public GroupedAsset getAssetSharingCodes(String signature) {
+
+        Map<String, Object> variables =
+                Map.of("groupedAssetId", GROUPED_ASSET_ID);
+
+        GraphQlResponse<AssetQueryData> response =
+                execute(
+                        "asset",
+                        SHARING_CODES_QUERY,
+                        variables,
+                        signature,
+                        new TypeRef<GraphQlResponse<AssetQueryData>>() {}
+                );
+
+        GroupedAsset asset = response.getData().getAsset();
+
+        assertSuccessful(asset);
+
+        return asset;
+    }
+
+
+    // Validate GraphQL response type
+    private void assertSuccessful(GroupedAsset asset) {
+
+        assert asset != null : "Asset response is null";
+
+        if (!"GroupedAssetOutput".equals(asset.getTypename())) {
+            throw new AssertionError(
+                    "GraphQL returned an error: " + asset.getMessage()
+            );
         }
     }
 }

@@ -1,8 +1,11 @@
-package ui;
+
+package ui.tests;
 
 import config.ExpectedMeasurements;
 import org.testng.annotations.Test;
 import support.BaseUiTest;
+import ui.pages.SharedAssetPage;
+
 import io.qameta.allure.*;
 
 @Epic("Hexagon GeoCloud")
@@ -11,33 +14,41 @@ public class SharedAssetUiTest extends BaseUiTest {
 
     @Test
     @Story("Metric measurements")
-    @Description("Validates both measurement names and distances in metres")
+    @Description("Verify measurement names and distances in metres")
     public void metricMeasurementsAreShown() {
+
         SharedAssetPage asset = new SharedAssetPage(page);
+
         asset.openMeasurements("METRIC");
 
-        asset.assertMeasurement(
+        asset.verifyMeasurement(
                 ExpectedMeasurements.MEASUREMENT_1.name(),
-                ExpectedMeasurements.MEASUREMENT_1.metric());
+                ExpectedMeasurements.MEASUREMENT_1.metric()
+        );
 
-        asset.assertMeasurement(
+        asset.verifyMeasurement(
                 ExpectedMeasurements.MEASUREMENT_2.name(),
-                ExpectedMeasurements.MEASUREMENT_2.metric());
+                ExpectedMeasurements.MEASUREMENT_2.metric()
+        );
     }
 
     @Test
     @Story("Imperial measurements")
-    @Description("Validates both measurement distances are shown in feet")
+    @Description("Verify measurement distances in feet")
     public void imperialMeasurementsAreShownInFeet() {
+
         SharedAssetPage asset = new SharedAssetPage(page);
+
         asset.openMeasurements("IMPERIAL_INTERNATIONAL_FEET");
 
-        asset.assertMeasurement(
+        asset.verifyMeasurement(
                 ExpectedMeasurements.MEASUREMENT_1.name(),
-                ExpectedMeasurements.MEASUREMENT_1.imperial());
+                ExpectedMeasurements.MEASUREMENT_1.imperial()
+        );
 
-        asset.assertMeasurement(
+        asset.verifyMeasurement(
                 ExpectedMeasurements.MEASUREMENT_2.name(),
-                ExpectedMeasurements.MEASUREMENT_2.imperial());
+                ExpectedMeasurements.MEASUREMENT_2.imperial()
+        );
     }
 }
