@@ -29,7 +29,7 @@ jobs:
 
       - name: Install Playwright Chromium
         run: |
-          mvn -q test-compile exec:java \
+          mvn -q test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
             -Dexec.mainClass=com.microsoft.playwright.CLI \
             -Dexec.args="install --with-deps chromium"
 
