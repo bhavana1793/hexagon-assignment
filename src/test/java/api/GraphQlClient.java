@@ -5,6 +5,7 @@ import io.restassured.common.mapper.TypeRef;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import models.*;
+import io.qameta.allure.Allure;
 
 import java.util.Map;
 
@@ -92,6 +93,7 @@ public class GraphQlClient {
 
 
     // Generic method to execute GraphQL requests
+
     private <T> GraphQlResponse<T> execute(
             String operationName,
             String query,
@@ -99,10 +101,32 @@ public class GraphQlClient {
             String signature,
             TypeRef<GraphQlResponse<T>> responseType) {
 
+        System.out.println("\n========== API TEST START ==========");
+        System.out.println("[API] Operation: " + operationName);
+        System.out.println("[API] Endpoint: " + ENDPOINT);
+        System.out.println("[API] Variables: " + variables);
+        System.out.println("[API] Authentication: "
+                + (signature != null ? "Signature provided (masked)" : "No signature"));
+
         Map<String, Object> payload = Map.of(
                 "operationName", operationName,
                 "query", query,
                 "variables", variables
+        );
+
+        String requestDetails =
+                "Endpoint: " + ENDPOINT +
+                        "\nOperation: " + operationName +
+                        "\nVariables: " + variables +
+                        "\nQuery:\n" + query +
+                        "\nAuthentication: " +
+                        (signature != null ? "Provided (masked)" : "Not provided");
+
+        Allure.addAttachment(
+                "GraphQL Request - " + operationName,
+                "text/plain",
+                requestDetails,
+                ".txt"
         );
 
         var request = given()
@@ -110,21 +134,49 @@ public class GraphQlClient {
                 .accept(ContentType.JSON);
 
         if (signature != null) {
-            request.header(
-                    "Authorization",
-                    "Signature " + signature
-            );
+            request.header("Authorization", "Signature " + signature);
         }
+
+        long startTime = System.currentTimeMillis();
 
         Response httpResponse = request
                 .body(payload)
                 .when()
                 .post(ENDPOINT);
 
-        httpResponse.then().statusCode(200);
+        long responseTime = System.currentTimeMillis() - startTime;
 
-        GraphQlResponse<T> response =
-                httpResponse.as(responseType);
+        int statusCode = httpResponse.getStatusCode();
+        String responseBody = httpResponse.asPrettyString();
+
+        System.out.println("[API] HTTP Status: " + statusCode);
+        System.out.println("[API] Response Time: " + responseTime + " ms");
+        System.out.println("[API] Response Body:\n" + responseBody);
+
+        Allure.addAttachment(
+                "GraphQL Response - " + operationName,
+                "application/json",
+                responseBody,
+                ".json"
+        );
+
+        Allure.addAttachment(
+                "Execution Details - " + operationName,
+                "text/plain",
+                "HTTP Status: " + statusCode +
+                        "\nResponse Time: " + responseTime + " ms",
+                ".txt"
+        );
+
+        System.out.println("========== API TEST END ==========\n");
+
+        if (statusCode != 200) {
+            throw new AssertionError(
+                    "Unexpected HTTP status: " + statusCode
+            );
+        }
+
+        GraphQlResponse<T> response = httpResponse.as(responseType);
 
         if (response.getErrors() != null
                 && !response.getErrors().isEmpty()) {
@@ -147,6 +199,7 @@ public class GraphQlClient {
 
         return response;
     }
+
 
 
     // Obtain authentication signature
