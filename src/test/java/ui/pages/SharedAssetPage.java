@@ -31,18 +31,29 @@ public class SharedAssetPage {
                 );
     }
 
+
     @Step("Open shared asset using {unit} measurement unit")
     public void openMeasurements(String unit) {
 
+        logStep("Opening shared asset with unit: " + unit);
+
         page.navigate(TestConfig.sharedAssetUrl(unit));
 
+        logStep("Shared asset page loaded: " + page.url());
+
         measurementTag.click();
+
+        logStep("Clicked measurement tag.");
     }
 
     @Step("Verify measurement {name} has distance {distance}")
     public void verifyMeasurement(String name, String distance) {
 
+        logStep("Selecting measurement: " + name);
+
         page.getByTitle(name).click();
+
+        logStep("Verifying measurement name: " + name);
 
         assertThat(
                 page.getByText(
@@ -51,6 +62,10 @@ public class SharedAssetPage {
                 ).first()
         ).isVisible();
 
+        logStep("Measurement name is visible.");
+
+        logStep("Verifying distance: " + distance);
+
         assertThat(
                 page.getByText(
                         distance,
@@ -58,6 +73,14 @@ public class SharedAssetPage {
                 ).first()
         ).isVisible();
 
+        logStep("Measurement distance is visible.");
+
         navigateBackButton.click();
+
+        logStep("Navigated back from measurement.");
+    }
+
+    private void logStep(String message) {
+        System.out.println("[UI TEST] " + message);
     }
 }
