@@ -42,12 +42,6 @@ mvn clean test -Dtest.groups=api,ui -Dheadless=true
 
 `headless` defaults to `true`; set `-Dheadless=false` to run the browser tests with a visible browser.
 
-The suite includes `ApiFailureDemoTest` and `UiFailureDemoTest`, which deliberately fail after exercising failure reporting. A full test run is therefore expected to exit with failures for those two demo tests. To run the other tests without the demos:
-
-```bash
-mvn clean test -Dheadless=true '-Dtest=*,!ApiFailureDemoTest,!UiFailureDemoTest'
-```
-
 Generate the Allure report from the test results (including after a failing test run):
 
 ```bash
