@@ -220,14 +220,19 @@ public class GraphQlClient {
         SharedGroupedAsset result =
                 response.getData().getSharedGroupedAsset();
 
-        assert result != null : "Shared grouped asset is null";
+        if (result == null) {
+            throw new AssertionError("Shared grouped asset is null");
+        }
 
-        assert "SharedGroupedAssetOutput".equals(result.getTypename())
-                : "Unexpected response type: " + result.getTypename();
+        if (!"SharedGroupedAssetOutput".equals(result.getTypename())) {
+            throw new AssertionError(
+                    "Unexpected response type: " + result.getTypename()
+            );
+        }
 
-        assert result.getAuth() != null
-                && !result.getAuth().isBlank()
-                : "Authentication signature is missing";
+        if (result.getAuth() == null || result.getAuth().isBlank()) {
+            throw new AssertionError("Authentication signature is missing");
+        }
 
         return result.getAuth();
     }
@@ -282,7 +287,9 @@ public class GraphQlClient {
     // Validate GraphQL response type
     private void assertSuccessful(GroupedAsset asset) {
 
-        assert asset != null : "Asset response is null";
+        if (asset == null) {
+            throw new AssertionError("Asset response is null");
+        }
 
         if (!"GroupedAssetOutput".equals(asset.getTypename())) {
             throw new AssertionError(

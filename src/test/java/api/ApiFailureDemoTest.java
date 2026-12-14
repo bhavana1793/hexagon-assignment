@@ -9,7 +9,7 @@ import org.testng.annotations.Test;
 @Feature("Reporting demonstration")
 public class ApiFailureDemoTest {
 
-    @Test
+    @Test(groups = "api")
     @Story("Intentional API failure")
     @Description("Demonstrate API failure reporting and Allure attachments")
     public void demonstrateApiFailureReporting() {

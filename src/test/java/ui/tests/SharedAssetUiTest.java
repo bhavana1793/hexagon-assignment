@@ -12,7 +12,7 @@ import io.qameta.allure.*;
 @Feature("Shared asset measurements")
 public class SharedAssetUiTest extends BaseUiTest {
 
-    @Test
+    @Test(groups = "ui")
     @Story("Metric measurements")
     @Description("Verify measurement names and distances in metres")
     public void metricMeasurementsAreShown() {
@@ -32,7 +32,7 @@ public class SharedAssetUiTest extends BaseUiTest {
         );
     }
 
-    @Test
+    @Test(groups = "ui")
     @Story("Imperial measurements")
     @Description("Verify measurement distances in feet")
     public void imperialMeasurementsAreShownInFeet() {
