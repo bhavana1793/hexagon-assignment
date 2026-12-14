@@ -88,7 +88,7 @@ mvn io.qameta.allure:allure-maven:3.2.0:report
 - Allure raw results: `target/allure-results/`
 - Failure screenshots and Playwright traces: `target/test-artifacts/`
 
-GitHub Actions runs the test suites on pushes, pull requests, and manual dispatch. It publishes the Allure report to GitHub Pages for non-pull-request runs and uploads the test reports and artifacts for all runs.
+GitHub Actions runs the test suites on pushes, pull requests, and manual dispatch. It publishes the Allure report to GitHub Pages for runs on `main`; other branches and pull requests upload the test reports and artifacts without deploying.
 
 ## Project layout
 

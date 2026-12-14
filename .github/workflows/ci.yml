@@ -23,9 +23,6 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -69,15 +66,10 @@ jobs:
         run: mvn io.qameta.allure:allure-maven:3.2.0:report
 
       - name: Upload Allure report to Pages
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: target/site/allure-maven-plugin
-
-      - name: Deploy Allure report
-        if: always() && github.event_name != 'pull_request'
-        id: deployment
-        uses: actions/deploy-pages@v4
 
       - name: Upload reports
         if: always()
@@ -89,3 +81,15 @@ jobs:
             target/surefire-reports
             target/allure-results
             target/test-artifacts
+
+  deploy:
+    needs: test
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Allure report
+        id: deployment
+        uses: actions/deploy-pages@v4
