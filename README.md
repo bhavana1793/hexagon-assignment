@@ -26,19 +26,21 @@ mvn test-compile org.codehaus.mojo:exec-maven-plugin:3.8.0:java \
   -Dexec.args="install --with-deps chromium"
 ```
 
-Run the suite:
+Run both suites with separate Surefire reports:
 
 ```bash
-mvn clean test -Dheadless=true
+mvn clean test -Dtest.groups=api -Dtest.reportNameSuffix=API_Tests -Dheadless=true
+mvn test -Dtest.groups=ui -Dtest.reportNameSuffix=UI_Tests -Dheadless=true
 ```
 
-Choose which suite to run with the `test.groups` property. The default is `api,ui`:
+Run only one suite with the `test.groups` property:
 
 ```bash
-mvn clean test -Dtest.groups=api -Dheadless=true
-mvn clean test -Dtest.groups=ui -Dheadless=true
-mvn clean test -Dtest.groups=api,ui -Dheadless=true
+mvn clean test -Dtest.groups=api -Dtest.reportNameSuffix=API_Tests -Dheadless=true
+mvn clean test -Dtest.groups=ui -Dtest.reportNameSuffix=UI_Tests -Dheadless=true
 ```
+
+The API and UI Surefire reports are generated separately as `TEST-TestSuite-API_Tests.xml` and `TEST-TestSuite-UI_Tests.xml`; each lists its individual test methods. When manually dispatching the GitHub Actions workflow, select `all`, `api`, or `ui`. Push and pull request runs always execute both suites and upload both reports.
 
 `headless` defaults to `true`; set `-Dheadless=false` to run the browser tests with a visible browser.
 
@@ -55,7 +57,7 @@ mvn io.qameta.allure:allure-maven:3.2.0:report
 - Allure raw results: `target/allure-results/`
 - Failure screenshots and Playwright traces: `target/test-artifacts/`
 
-GitHub Actions runs the test suite on pushes, pull requests, and manual dispatch. It publishes the Allure report to GitHub Pages for non-pull-request runs and uploads the test reports and artifacts for all runs.
+GitHub Actions runs the test suites on pushes, pull requests, and manual dispatch. It publishes the Allure report to GitHub Pages for non-pull-request runs and uploads the test reports and artifacts for all runs.
 
 ## Project layout
 

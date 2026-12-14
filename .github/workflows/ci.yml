@@ -4,6 +4,16 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      test_type:
+        description: Test suite to run
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - api
+          - ui
 
 permissions:
   contents: read
@@ -34,7 +44,21 @@ jobs:
             -Dexec.args="install --with-deps chromium"
 
       - name: Run tests
-        run: mvn clean test -Dheadless=true
+        env:
+          TEST_TYPE: ${{ inputs.test_type || 'all' }}
+        run: |
+          case "$TEST_TYPE" in
+            api)
+              mvn clean test -Dheadless=true -Dtest.groups=api -Dtest.reportNameSuffix=API_Tests
+              ;;
+            ui)
+              mvn clean test -Dheadless=true -Dtest.groups=ui -Dtest.reportNameSuffix=UI_Tests
+              ;;
+            *)
+              mvn clean test -Dheadless=true -Dtest.groups=api -Dtest.reportNameSuffix=API_Tests
+              mvn test -Dheadless=true -Dtest.groups=ui -Dtest.reportNameSuffix=UI_Tests
+              ;;
+          esac
 
       - name: Generate Allure report
         if: always()
