@@ -29,21 +29,25 @@ jobs:
 
       - name: Install Playwright Chromium
         run: |
-          mvn -q test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+          mvn -q test-compile org.codehaus.mojo:exec-maven-plugin:3.8.0:java \
             -Dexec.mainClass=com.microsoft.playwright.CLI \
             -Dexec.args="install --with-deps chromium"
 
-      - name: Run tests and generate Allure report
-        run: mvn clean verify -Dheadless=true
+      - name: Run tests
+        run: mvn clean test -Dheadless=true
+
+      - name: Generate Allure report
+        if: always()
+        run: mvn io.qameta.allure:allure-maven:3.2.0:report
 
       - name: Upload Allure report to Pages
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: target/site/allure-maven-plugin
 
       - name: Deploy Allure report
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
 
@@ -56,3 +60,4 @@ jobs:
             target/site/allure-maven-plugin
             target/surefire-reports
             target/allure-results
+            target/test-artifacts
