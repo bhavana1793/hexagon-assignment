@@ -32,6 +32,14 @@ Run the suite:
 mvn clean test -Dheadless=true
 ```
 
+Choose which suite to run with the `test.groups` property. The default is `api,ui`:
+
+```bash
+mvn clean test -Dtest.groups=api -Dheadless=true
+mvn clean test -Dtest.groups=ui -Dheadless=true
+mvn clean test -Dtest.groups=api,ui -Dheadless=true
+```
+
 `headless` defaults to `true`; set `-Dheadless=false` to run the browser tests with a visible browser.
 
 The suite includes `ApiFailureDemoTest` and `UiFailureDemoTest`, which deliberately fail after exercising failure reporting. A full test run is therefore expected to exit with failures for those two demo tests. To run the other tests without the demos:

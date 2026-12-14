@@ -17,7 +17,7 @@ import static org.testng.Assert.assertEquals;
 @Feature("Shared asset UI - Negative tests")
 public class SharedAssetNegativeTest extends BaseUiTest {
 
-    @Test
+    @Test(groups = "ui")
     @Story("Invalid shared asset")
     @Description("Verify that an invalid asset ID does not display measurement content")
     public void invalidAssetIdDoesNotDisplayMeasurements() {
@@ -41,7 +41,7 @@ public class SharedAssetNegativeTest extends BaseUiTest {
         );
     }
 
-    @Test
+    @Test(groups = "ui")
     @Story("Invalid measurement selection")
     @Description("Verify that a measurement which does not exist cannot be selected")
     public void invalidMeasurementIsNotAvailable() {

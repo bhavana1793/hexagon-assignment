@@ -30,6 +30,7 @@
                             ${project.build.directory}/allure-results
                         </allure.results.directory>
                     </systemPropertyVariables>
+                    <groups>${test.groups}</groups>
                 </configuration>
             </plugin>
 
@@ -56,6 +57,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <test.groups>api,ui</test.groups>
     </properties>
     <dependencies>
         <dependency>

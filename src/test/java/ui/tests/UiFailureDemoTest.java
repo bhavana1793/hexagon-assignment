@@ -11,7 +11,7 @@ import support.BaseUiTest;
 @Feature("Reporting demonstration")
 public class UiFailureDemoTest extends BaseUiTest {
 
-    @Test
+    @Test(groups = "ui")
     @Story("Intentional UI failure")
     @Description("Demonstrate screenshot, browser logs and trace on failure")
     public void demonstrateUiFailureReporting() {

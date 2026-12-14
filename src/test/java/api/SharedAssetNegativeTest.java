@@ -102,7 +102,7 @@ public class SharedAssetNegativeTest {
         );
     }
 
-    @Test
+    @Test(groups = "api")
     @Story("Missing authentication")
     @Description("Verify that asset access is rejected without a signature")
     public void assetRequestWithoutSignatureIsRejected() {
@@ -121,7 +121,7 @@ public class SharedAssetNegativeTest {
         );
     }
 
-    @Test
+    @Test(groups = "api")
     @Story("Invalid authentication")
     @Description("Verify that an invalid signature cannot access an asset")
     public void assetRequestWithInvalidSignatureIsRejected() {
@@ -140,7 +140,7 @@ public class SharedAssetNegativeTest {
         );
     }
 
-    @Test
+    @Test(groups = "api")
     @Story("Malformed GraphQL query")
     @Description("Verify that malformed GraphQL syntax returns an error")
     public void malformedGraphQlQueryReturnsError() {

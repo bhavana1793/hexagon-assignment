@@ -44,6 +44,7 @@ public class SharedAssetApiTest {
     }
 
     @Test(
+            groups = "api",
             dataProvider = "measurementData",
             dataProviderClass = TestDataProvider.class
     )
@@ -82,6 +83,7 @@ public class SharedAssetApiTest {
     }
 
     @Test(
+            groups = "api",
             dataProvider = "sharingCodeData",
             dataProviderClass = TestDataProvider.class
     )
