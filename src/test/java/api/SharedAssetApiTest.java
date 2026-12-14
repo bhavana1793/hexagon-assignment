@@ -29,7 +29,7 @@ public class SharedAssetApiTest {
     private GroupedAsset measurementsResponse;
     private GroupedAsset sharingCodesResponse;
 
-    @BeforeClass
+    @BeforeClass(alwaysRun = true)
     public void setUp() {
 
         // Obtain authentication signature once

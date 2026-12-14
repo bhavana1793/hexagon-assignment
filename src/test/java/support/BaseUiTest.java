@@ -20,7 +20,7 @@ public abstract class BaseUiTest {
 
     private final StringBuilder browserLogs = new StringBuilder();
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUpBrowser() throws Exception {
 
         browserLogs.setLength(0);
