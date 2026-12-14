@@ -60,6 +60,10 @@ jobs:
               ;;
           esac
 
+      - name: Label and summarize test reports
+        if: always()
+        run: python3 scripts/label_surefire_reports.py
+
       - name: Generate Allure report
         if: always()
         run: mvn io.qameta.allure:allure-maven:3.2.0:report

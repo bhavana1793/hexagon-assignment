@@ -10,6 +10,37 @@ Automated API and browser tests for shared assets in the Hexagon GeoCloud UAT en
 - Negative browser checks for invalid assets and unavailable measurements.
 - Allure attachments, browser logs, screenshots, and Playwright traces to help diagnose failures.
 
+## Framework architecture
+
+```mermaid
+flowchart TD
+    CI["GitHub Actions<br/>push/PR: both suites<br/>manual: all, API, or UI"] --> Maven["Maven + Surefire<br/>TestNG groups"]
+    Maven --> ApiTests["API tests<br/>positive and negative"]
+    Maven --> UiTests["UI tests<br/>positive and negative"]
+
+    Json["JSON test data"] --> Provider["TestDataProvider"] --> ApiTests
+    ApiTests --> Client["GraphQlClient<br/>REST Assured"]
+    Client --> Models["GraphQL response models"]
+    Models --> ApiTests
+    Client <--> Api["GeoCloud UAT<br/>GraphQL API"]
+
+    Config["TestConfig<br/>ExpectedMeasurements"] --> UiTests
+    UiTests --> Page["SharedAssetPage<br/>page object"]
+    UiTests --> UiBase["BaseUiTest<br/>browser lifecycle"]
+    UiBase --> Browser["Playwright<br/>Chromium"]
+    Browser --> Page
+    Page <--> Web["GeoCloud UAT<br/>web application"]
+
+    Client --> Allure["Allure results<br/>API request/response attachments"]
+    UiBase --> Diagnostics["Failure diagnostics<br/>screenshots, browser logs, traces"]
+    Diagnostics --> Allure
+    Maven --> Surefire["Surefire XML reports<br/>API_Tests / UI_Tests"]
+    Allure --> Html["Allure HTML report"]
+    Surefire --> Artifacts["Uploaded test reports and artifacts"]
+    Html --> Artifacts
+    CI --> Artifacts
+```
+
 ## Prerequisites
 
 - JDK 25
@@ -40,7 +71,7 @@ mvn clean test -Dtest.groups=api -Dtest.reportNameSuffix=API_Tests -Dheadless=tr
 mvn clean test -Dtest.groups=ui -Dtest.reportNameSuffix=UI_Tests -Dheadless=true
 ```
 
-The API and UI Surefire reports are generated separately as `TEST-TestSuite-API_Tests.xml` and `TEST-TestSuite-UI_Tests.xml`; each lists its individual test methods. When manually dispatching the GitHub Actions workflow, select `all`, `api`, or `ui`. Push and pull request runs always execute both suites and upload both reports.
+The API and UI Surefire reports are generated separately as `TEST-API_Tests.xml` and `TEST-UI_Tests.xml`; each lists its individual test methods. GitHub Actions also adds named API/UI sections with test names to the run summary. When manually dispatching the workflow, select `all`, `api`, or `ui`. Push and pull request runs always execute both suites and upload both reports.
 
 `headless` defaults to `true`; set `-Dheadless=false` to run the browser tests with a visible browser.
 
