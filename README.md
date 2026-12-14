@@ -73,6 +73,8 @@ mvn clean test -Dtest.groups=ui -Dtest.reportNameSuffix=UI_Tests -Dheadless=true
 
 The API and UI Surefire reports are generated separately as `TEST-API_Tests.xml` and `TEST-UI_Tests.xml`; each lists its individual test methods. GitHub Actions also adds named API/UI sections with test names to the run summary. The Allure report includes a clearly marked, report-only `Test category distribution` entry with a pie chart for positive/negative API/UI test cases. This adds one report item to Allure but does not change Surefire test counts. When manually dispatching the workflow, select `all`, `api`, or `ui`. Push and pull request runs always execute both suites and upload both reports.
 
+The Allure dashboard uses the title `Hexagon GeoCloud — Allure Report`, groups cases into named API and UI feature suites, and adds runtime and available CI run metadata to its Environment section. If no CI run metadata is available, the section says so and still shows the local runtime details.
+
 `headless` defaults to `true`; set `-Dheadless=false` to run the browser tests with a visible browser.
 
 Generate the Allure report from the test results (including after a failing test run):

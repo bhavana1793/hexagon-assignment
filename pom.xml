@@ -29,6 +29,7 @@
                         <allure.results.directory>
                             ${project.build.directory}/allure-results
                         </allure.results.directory>
+                        <test.groups>${test.groups}</test.groups>
                     </systemPropertyVariables>
                     <groups>${test.groups}</groups>
                     <reportNameSuffix>${test.reportNameSuffix}</reportNameSuffix>
@@ -41,6 +42,11 @@
                     <version>3.2.0</version>
                     <configuration>
                         <reportVersion>2.32.0</reportVersion>
+                        <executorInfo>
+                            <name>Maven</name>
+                            <type>maven</type>
+                            <reportName>Hexagon GeoCloud — Allure Report</reportName>
+                        </executorInfo>
                     </configuration>
                     <executions>
                         <execution>
