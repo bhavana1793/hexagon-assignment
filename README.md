@@ -85,6 +85,8 @@ mvn io.qameta.allure:allure-maven:3.2.0:report
 
 ## Reports and test artifacts
 
+- Latest main-branch CI run summary: [View the successful run](https://github.com/bhavana1793/hexagon-assignment/actions/runs/49309557880)
+- Published Allure report from that run: [Open the dashboard](https://bhavana1793.github.io/hexagon-assignment/)
 - Allure HTML report: `target/site/allure-maven-plugin/`
 - TestNG/Surefire reports: `target/surefire-reports/`
 - Allure raw results: `target/allure-results/`
